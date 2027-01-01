@@ -1,0 +1,106 @@
+{
+  "name": "Ref2VA | Prepare private request [LAB - NO SEND]",
+  "active": false,
+  "nodes": [
+    {
+      "id": "d0082d3e-758d-4eb4-a5d6-8a3eea920887",
+      "name": "Manual only",
+      "type": "n8n-nodes-base.manualTrigger",
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {},
+      "typeVersion": 1
+    },
+    {
+      "id": "852db56c-6559-4197-9cc4-5fa42072ce72",
+      "name": "Operator inputs",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "ce6e8354-8986-4b8c-a13c-7a9c1a2701da",
+              "name": "job_id",
+              "value": "qa-001",
+              "type": "string"
+            },
+            {
+              "id": "0c9600a9-357e-40e5-abe5-35d07fe14d90",
+              "name": "rights_id",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "id": "c7a3923d-14d9-427f-b24f-caccd5c82a5c",
+              "name": "reference_sha256",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "id": "edf67d39-8e8b-4de2-9516-d160ddd7f4a1",
+              "name": "prompt",
+              "value": "Original fictional mascot waves against a simple background, no music.",
+              "type": "string"
+            },
+            {
+              "id": "9637154e-299f-4a2c-976c-e87296814e9b",
+              "name": "seed",
+              "value": 42,
+              "type": "number"
+            }
+          ]
+        }
+      },
+      "typeVersion": 3.4
+    },
+    {
+      "id": "3b0a8ae9-6828-472e-bfac-2cf21fe0bce8",
+      "name": "Validate and prepare private request",
+      "type": "n8n-nodes-base.code",
+      "position": [
+        480,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "const d = $input.first().json;\nconst id = /^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$/;\nconst sha = /^[a-f0-9]{64}$/;\nif (typeof d.job_id !== 'string' || !id.test(d.job_id) || typeof d.rights_id !== 'string' || !id.test(d.rights_id) || typeof d.reference_sha256 !== 'string' || !sha.test(d.reference_sha256) || typeof d.prompt !== 'string' || !d.prompt.trim() || d.prompt.length > 2000 || !Number.isSafeInteger(d.seed) || d.seed < 0) {\n  throw new Error('Valid job ID, rights ID, reference SHA-256, prompt and integer seed required');\n}\nreturn [{json:{request:{schema_version:1,job_id:d.job_id,profile:'ref2va-vsa-4090-5s',reference_sha256:d.reference_sha256,rights_id:d.rights_id,prompt:d.prompt.trim(),seed:d.seed},dispatch:'disabled',publication:'disabled',next:'Operator validates actual asset and model rights; transfer privately to dedicated worker.'}}];\n"
+      },
+      "typeVersion": 2
+    }
+  ],
+  "connections": {
+    "Manual only": {
+      "main": [
+        [
+          {
+            "node": "Operator inputs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Operator inputs": {
+      "main": [
+        [
+          {
+            "node": "Validate and prepare private request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
